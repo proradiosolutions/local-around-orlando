@@ -46,7 +46,7 @@
       ]
     ],
     "extra": {
-      "feedUrl": "https://lao-feed.YOUR-SUBDOMAIN.workers.dev",
+      "feedUrl": "https://lao-feed.localaroundorlando.workers.dev",
       "site": "https://www.localaroundorlando.com",
       "eas": {
         "projectId": "adbf56dc-d9bc-4831-a9f3-565ac53f00e5"

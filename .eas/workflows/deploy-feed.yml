@@ -41,7 +41,7 @@ jobs:
           if [ -z "$SUB" ]; then
             for name in localaroundorlando lao-orlando localaroundorlando-app; do
               echo "Registering workers.dev subdomain: $name"
-              if curl -sS -X PUT "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" | grep -q '"success":true'; then SUB=$name; break; fi
+              if curl -sS -X PUT "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" | grep -q '"success": *true'; then SUB=$name; break; fi
             done
             sleep 10
           fi
@@ -53,11 +53,10 @@ jobs:
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
           echo "FEED_URL=$URL"
           if [ -n "$URL" ]; then
-            sleep 5
-            echo "Refreshing directory data..."
-            curl -sS -X POST "$URL/v1/admin/refresh" -H "Authorization: Bearer $ADMIN"; echo
+            echo "Refreshing directory data (waits for a new workers.dev certificate if needed)..."
+            curl -sS --retry 20 --retry-all-errors --retry-delay 15 -X POST "$URL/v1/admin/refresh" -H "Authorization: Bearer $ADMIN" || echo "Refresh not reached yet; the 15-minute schedule will load data."; echo
             echo "Health:"
-            curl -sS "$URL/v1/health"; echo
+            curl -sS --retry 5 --retry-all-errors --retry-delay 10 "$URL/v1/health" || true; echo
           else
             echo "No workers.dev URL found in the deploy output. Enable a workers.dev subdomain in the Cloudflare dashboard (Workers & Pages) and run again."
           fi
