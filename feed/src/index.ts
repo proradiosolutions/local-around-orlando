@@ -198,6 +198,20 @@ export default {
       });
     }
 
+    // Small public endpoint for the website homepage ("Eat, Drink and Deals")
+    if (req.method === 'GET' && url.pathname === '/v1/specials') {
+      const snap = await readSnapshot(env);
+      if (!snap) return json({ specials: [] }, 503);
+      const cats = new Map(snap.categories.map((c) => [c.id, c.name]));
+      const biz = new Map(snap.businesses.map((b) => [b.id, b]));
+      const specials = snap.specials.map((s) => {
+        const b = biz.get(s.businessId);
+        return { id: s.id, title: s.title, businessName: s.businessName, city: s.city, image: s.image, expires: s.expires,
+          category: b ? cats.get(b.categoryId) ?? '' : '', webUrl: s.webUrl, businessUrl: b?.webUrl ?? '' };
+      });
+      return json({ generatedAt: snap.generatedAt, specials }, 200, { 'Cache-Control': 'public, max-age=300' });
+    }
+
     if (req.method === 'GET' && url.pathname === '/v1/health') {
       const s = await readSnapshot(env);
       const last = await env.LAO.get('lastRun');
