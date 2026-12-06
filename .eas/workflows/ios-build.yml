@@ -1,0 +1,33 @@
+# Builds the iPhone app for the App Store and sends it to TestFlight.
+# Uses these Expo environment variables (production):
+#   EXPO_TOKEN, EXPO_ASC_API_KEY_PATH (file), EXPO_ASC_KEY_ID, EXPO_ASC_ISSUER_ID,
+#   EXPO_APPLE_TEAM_ID, EXPO_APPLE_TEAM_TYPE
+name: iOS store build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  ios:
+    name: Build iOS and submit to TestFlight
+    environment: production
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+
+      - name: Check Apple and Expo settings
+        run: |
+          missing=0
+          for v in EXPO_TOKEN EXPO_ASC_API_KEY_PATH EXPO_ASC_KEY_ID EXPO_ASC_ISSUER_ID EXPO_APPLE_TEAM_ID EXPO_APPLE_TEAM_TYPE; do
+            if [ -z "$(printenv "$v")" ]; then echo "Missing Expo environment variable: $v"; missing=1; fi
+          done
+          if [ -n "$EXPO_ASC_API_KEY_PATH" ] && [ ! -s "$EXPO_ASC_API_KEY_PATH" ]; then echo "EXPO_ASC_API_KEY_PATH is not a readable file (set its type to File)"; missing=1; fi
+          exit $missing
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Start iOS build with auto-submit
+        run: |
+          npx eas-cli@latest whoami
+          npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit
