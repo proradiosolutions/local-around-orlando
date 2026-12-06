@@ -1,0 +1,52 @@
+# Deploys the Local Around Orlando data feed (feed/) to Cloudflare Workers.
+# Needs these Expo environment variables (production, visibility: Secret):
+#   CLOUDFLARE_API_TOKEN  - Cloudflare API token ("Edit Cloudflare Workers" template)
+#   BD_API_KEY            - Brilliant Directories API key
+#   ADMIN_TOKEN           - optional; protects /v1/admin/* (generated if missing)
+name: Deploy data feed
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    name: Deploy feed to Cloudflare
+    environment: production
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+
+      - name: Check secrets
+        run: |
+          missing=0
+          for v in CLOUDFLARE_API_TOKEN BD_API_KEY; do
+            if [ -z "$(printenv "$v")" ]; then echo "Missing Expo environment variable: $v"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Install and test
+        working_directory: ./feed
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit -p .
+          npm test
+
+      - name: Deploy and load data
+        working_directory: ./feed
+        run: |
+          set -e
+          npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+          printf '%s' "$BD_API_KEY" | npx wrangler secret put BD_API_KEY
+          ADMIN="${ADMIN_TOKEN:-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
+          printf '%s' "$ADMIN" | npx wrangler secret put ADMIN_TOKEN
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          echo "FEED_URL=$URL"
+          if [ -n "$URL" ]; then
+            sleep 5
+            echo "Refreshing directory data..."
+            curl -sS -X POST "$URL/v1/admin/refresh" -H "Authorization: Bearer $ADMIN"; echo
+            echo "Health:"
+            curl -sS "$URL/v1/health"; echo
+          else
+            echo "No workers.dev URL found in the deploy output. Enable a workers.dev subdomain in the Cloudflare dashboard (Workers & Pages) and run again."
+          fi
