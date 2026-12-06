@@ -27,7 +27,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Point TestFlight upload at the App Store Connect API key
+        run: |
+          node -e "const fs=require('fs'),e=JSON.parse(fs.readFileSync('eas.json','utf8'));Object.assign(e.submit.production.ios,{ascApiKeyPath:process.env.EXPO_ASC_API_KEY_PATH,ascApiKeyIssuerId:process.env.EXPO_ASC_ISSUER_ID,ascApiKeyId:process.env.EXPO_ASC_KEY_ID});fs.writeFileSync('eas.json',JSON.stringify(e,null,2))"
+          rm -f package-lock.json
+
       - name: Start iOS build with auto-submit
         run: |
+          export EAS_BUILD_NO_EXPO_GO_WARNING=true
           npx eas-cli@latest whoami
           npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --auto-submit
