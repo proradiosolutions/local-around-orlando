@@ -1,0 +1,29 @@
+# One-time iOS signing setup + build. Runs the EAS CLI in a pseudo-terminal so it
+# can create the distribution certificate, provisioning profile and push key with
+# the App Store Connect API key (no Apple ID password), accepting default answers.
+name: iOS signing setup and build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  ios_setup:
+    name: Create iOS credentials and start build
+    environment: production
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Set up credentials and start build
+        run: |
+          set +e
+          which script || (sudo apt-get update -qq && sudo apt-get install -y -qq bsdutils)
+          export EAS_BUILD_NO_EXPO_GO_WARNING=true
+          ( for i in $(seq 1 60); do sleep 4; printf '\r'; done ) | \
+            timeout 600 script -qfec "npx --yes eas-cli@latest build --platform ios --profile production --no-wait" /dev/null
+          code=$?
+          echo "eas exited with $code"
+          exit $code
