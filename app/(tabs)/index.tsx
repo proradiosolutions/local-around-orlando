@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AreaChips, Banner, BusinessRow, Empty, EventCard, SectionHeader, SpecialCard } from '../../src/components/ui';
 import { LINKS } from '../../src/config';
 import { useData } from '../../src/data';
-import { addDays, fmtDay, overlaps, today } from '../../src/dates';
+import { addDays, fmtDay, orlandoNow, overlaps, today } from '../../src/dates';
 import { syncPush } from '../../src/notifications';
 import { web } from '../../src/open';
 import { inArea, usePrefs } from '../../src/prefs';
@@ -44,7 +44,7 @@ export default function Home() {
   }
 
   const greet = (() => {
-    const h = new Date().getHours();
+    const h = Number(orlandoNow().slice(11, 13)); // Orlando time, not the phone's
     return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   })();
 

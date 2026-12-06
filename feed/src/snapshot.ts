@@ -67,7 +67,7 @@ export function buildSnapshot(raw: RawSet, site: string, now = new Date()): Snap
   const stories = raw.blog
     .filter(isPublished)
     .map((r) => toStory(r, site))
-    .filter((s) => s.id && s.title)
+    .filter((s) => s.id && s.title && !/^sample\b/i.test(s.title)) // skip BD's built-in sample posts
     .sort((a, b) => b.published.localeCompare(a.published))
     .slice(0, 30);
 

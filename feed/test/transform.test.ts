@@ -51,7 +51,8 @@ const RAW = {
       post_location: '403 Broadway, Kissimmee, FL 34741', post_start_date: '20261205000000', post_expire_date: '20270228235900',
       post_content: '<p>Daily 3&ndash;6 PM.</p>', post_filename: 'coupons/happy-hour', post_image: '', post_live_date: '2026-12-05T12:49:59-05:00' },
   ],
-  blog: [{ post_id: '9', post_title: 'Sample blog', post_status: '1', post_content: '<p>' + 'word '.repeat(80) + '</p>', post_filename: 'blog/sample', post_live_date: '2026-12-01T00:00:00Z' }],
+  blog: [{ post_id: '8', post_title: 'Sample Blog Article 3', post_status: '1', post_content: '<p>BD demo</p>', post_filename: 'blog/sample-3', post_live_date: '2026-12-02T00:00:00Z' },
+    { post_id: '9', post_title: 'Holiday guide', post_status: '1', post_content: '<p>' + 'word '.repeat(80) + '</p>', post_filename: 'blog/sample', post_live_date: '2026-12-01T00:00:00Z' }],
 };
 
 // ---- unit checks
@@ -103,6 +104,7 @@ assert.equal(snap.specials[0].businessName, 'Broadway Pizza Bar');
 assert.equal(snap.specials[0].image, bpb.image, 'special falls back to business image');
 assert.equal(snap.specials[0].description, 'Daily 3–6 PM.');
 assert.ok(snap.stories[0].excerpt.endsWith('…'));
+assert.deepEqual(snap.stories.map((x) => x.id), ['9'], 'BD sample blog posts are skipped');
 assert.equal(snap.categories.find((c) => c.id === '4')!.count, 2);
 
 // privacy: none of the private values may appear anywhere in the output
