@@ -139,11 +139,27 @@ export function isPublicMember(r: Raw): boolean {
   return st === 'FL' || stl === 'florida';
 }
 
+const PLACEHOLDER = /profile-holder|storefront-avatar|default[-_.]|no-image|placeholder/i;
+
+/** Prefer the uploaded logo, then a profile photo, then whatever BD calls the main image. */
+export function bestImage(r: Raw, site: string): string {
+  const photos = Array.isArray(r.photos_schema) ? (r.photos_schema as Raw[]) : [];
+  const logo = photos.find((p) => str(p.type) === 'logo' && str(p.file));
+  if (logo) return absUrl(site, '/logos/profile/' + str(logo.file));
+  const pp = str(r.profile_photo);
+  if (pp && !PLACEHOLDER.test(pp)) return absUrl(site, pp);
+  const photo = photos.find((p) => str(p.type) !== 'logo' && str(p.file));
+  if (photo) return absUrl(site, '/pictures/profile/' + str(photo.file));
+  const main = str(r.image_main_file);
+  if (main && !PLACEHOLDER.test(main)) return absUrl(site, main);
+  return '';
+}
+
 export function toBusiness(r: Raw, site: string, cats: Map<string, Category>): Business {
   const tier = tierFor(str(r.subscription_id));
   const cat = cats.get(str(r.profession_id));
   const name = str(r.company) || [str(r.first_name), str(r.last_name)].filter(Boolean).join(' ');
-  const image = absUrl(site, r.image_main_file || r.logo || r.profile_photo);
+  const image = bestImage(r, site);
   const social: Business['social'] = {};
   const fb = decodeUrl(r.facebook);
   if (fb) social.facebook = fb;
@@ -168,14 +184,15 @@ export function toBusiness(r: Raw, site: string, cats: Map<string, Category>): B
     bookingLink: decodeUrl(r.booking_link),
     lat: num(r.lat),
     lon: num(r.lon),
-    image: /profile-holder|default/i.test(image) ? '' : image,
+    image,
     about: htmlToText(r.about_me),
     tagline: str(r.quote),
     hours: lines(r.rep_matters),
     payments: lines(r.affiliation),
     social,
     webUrl: absUrl(site, r.filename),
-    claimUrl: tier === 'unclaimed' && token ? `${site.replace(/\/$/, '')}/join?claim=${encodeURIComponent(token)}` : '',
+    // The API doesn't expose the claim token; the profile page carries the site's claim button.
+    claimUrl: tier !== 'unclaimed' ? '' : token ? `${site.replace(/\/$/, '')}/join?claim=${encodeURIComponent(token)}` : absUrl(site, r.filename),
     updated: isoDate(r.modtime),
   };
 }

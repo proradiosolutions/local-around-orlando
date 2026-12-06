@@ -41,7 +41,7 @@ export function buildSnapshot(raw: RawSet, site: string, now = new Date()): Snap
   const businesses: Business[] = raw.members
     .filter(isPublicMember)
     .map((r) => toBusiness(r, site, catMap))
-    .filter((b) => b.id && b.name)
+    .filter((b) => b.id && b.name && b.categoryName)
     .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.name.localeCompare(b.name));
   const bizMap = new Map(businesses.map((b) => [b.id, b]));
   for (const b of businesses) {

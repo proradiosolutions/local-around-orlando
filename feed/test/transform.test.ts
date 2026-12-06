@@ -82,6 +82,17 @@ assert.equal(bpb.about, 'Pizza & drafts in downtown.');
 assert.deepEqual(bpb.hours, ['Mon - Fri 11am - 10pm', 'Sat 11am - 11pm']);
 assert.deepEqual(bpb.social, { instagram: 'https://www.instagram.com/broadwaypizzabar' });
 assert.equal(snap.businesses.find((b) => b.id === '55')!.claimUrl, '', 'claim link only for unclaimed');
+// real BD shape: placeholder main image, logo in photos_schema, no claim token
+const real = buildSnapshot({ ...RAW, members: [member({ token: undefined, image_main_file: 'https://localaroundorlando.com/images/Elegant-teal-storefront-avatar.png',
+  photos_schema: [{ file: 'pimage-58-x.webp', type: 'photo' }, { file: 'limage-31-x.webp', type: 'logo' }] }),
+  member({ user_id: '77', token: undefined, profile_photo: null, image_main_file: 'https://localaroundorlando.com/images/Elegant-teal-storefront-avatar.png', photos_schema: [{ file: 'pimage-9-y.webp', type: 'photo' }] }),
+  member({ user_id: '78', token: undefined, image_main_file: 'https://localaroundorlando.com/images/Elegant-teal-storefront-avatar.png' }),
+  member({ user_id: '5', company: 'Local Around Orlando', profession_id: '' })] }, SITE, now);
+assert.equal(real.businesses.find((b) => b.id === '74')!.image, SITE + '/logos/profile/limage-31-x.webp', 'logo preferred');
+assert.equal(real.businesses.find((b) => b.id === '77')!.image, SITE + '/pictures/profile/pimage-9-y.webp', 'photo fallback');
+assert.equal(real.businesses.find((b) => b.id === '78')!.image, '', 'placeholder dropped');
+assert.equal(real.businesses.find((b) => b.id === '74')!.claimUrl, SITE + '/kissimmee/restaurants-dining/broadway-pizza-bar', 'claim via profile page');
+assert.ok(!real.businesses.some((b) => b.id === '5'), 'site staff account without a category is hidden');
 assert.deepEqual(snap.events.map((e) => e.id), ['70', '51'], 'past + draft events dropped, sorted by start');
 const parade = snap.events.find((e) => e.id === '51')!;
 assert.equal(parade.city, 'Clermont');
