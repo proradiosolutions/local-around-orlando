@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Local Around Orlando",
+    "slug": "local-around-orlando",
+    "scheme": "localaroundorlando",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.localaroundorlando.app",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.localaroundorlando.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#01072C"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#01072C"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#11E8C0"
+        }
+      ]
+    ],
+    "extra": {
+      "feedUrl": "https://lao-feed.YOUR-SUBDOMAIN.workers.dev",
+      "site": "https://www.localaroundorlando.com",
+      "eas": {
+        "projectId": "adbf56dc-d9bc-4831-a9f3-565ac53f00e5"
+      }
+    },
+    "owner": "broadcastaffiliate"
+  }
+}

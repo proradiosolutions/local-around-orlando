@@ -1,0 +1,25 @@
+name = "lao-feed"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Public, non-secret settings
+[vars]
+BD_SITE = "https://www.localaroundorlando.com"
+
+# KV namespace for the cached snapshot + push subscribers.
+# Create it with:  npx wrangler kv namespace create LAO
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "LAO"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[triggers]
+crons = [
+  "*/15 * * * *",  # refresh directory data + new event/special alerts
+  "0 14 * * 5"     # Friday weekend picks (9 AM EST / 10 AM EDT)
+]
+
+# Secrets (never commit these):
+#   npx wrangler secret put BD_API_KEY         # BD Admin > Developer Hub > API key (read-only is enough)
+#   npx wrangler secret put ADMIN_TOKEN        # any long random string, protects /v1/admin/*
+#   npx wrangler secret put EXPO_ACCESS_TOKEN  # optional
