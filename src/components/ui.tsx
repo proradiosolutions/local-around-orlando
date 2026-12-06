@@ -17,6 +17,7 @@ export function Img({
   color = C.blue,
   label,
   contain,
+  backdrop,
 }: {
   uri?: string;
   style: StyleProp<ViewStyle>;
@@ -24,8 +25,25 @@ export function Img({
   color?: string;
   label?: string;
   contain?: boolean;
+  /** Show the whole image (no cropping) over a blurred copy of itself */
+  backdrop?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  if (uri && !failed && backdrop) {
+    return (
+      <View style={[style, { overflow: 'hidden', backgroundColor: '#1B2A4A' }]}>
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={28} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,26,74,0.25)' }]} />
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="contain"
+          transition={200}
+          onError={() => setFailed(true)}
+        />
+      </View>
+    );
+  }
   if (uri && !failed) {
     return (
       <View style={[style, { overflow: 'hidden', backgroundColor: contain ? C.white : '#E9EEF5' }]}>

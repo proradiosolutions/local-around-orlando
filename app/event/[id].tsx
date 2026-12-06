@@ -32,8 +32,8 @@ export default function EventScreen() {
           ),
         }}
       />
-      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
-        <Img uri={e.image} style={st.img} icon="calendar" color={C.blue} />
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 40 }}>
+        <Img uri={e.image} style={st.img} icon="calendar" color={C.blue} backdrop />
         <View style={st.body}>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             <Text style={st.when}>{whenLabel(e.start, e.end, e.startTime)}</Text>

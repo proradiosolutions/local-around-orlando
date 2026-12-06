@@ -51,6 +51,11 @@ export default function RootLayout() {
               headerTintColor: C.blue,
               headerTitleStyle: { color: C.ink, fontWeight: '800' },
               headerBackButtonDisplayMode: 'minimal',
+              // Solid header so photos and logos start below it instead of sliding under the glass bar on iOS 26
+              headerTransparent: false,
+              headerBlurEffect: undefined,
+              headerStyle: { backgroundColor: C.bg },
+              headerShadowVisible: false,
               contentStyle: { backgroundColor: C.bg },
             }}
           >

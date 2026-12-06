@@ -16,7 +16,7 @@ export default function SpecialScreen() {
   const place = sp.location || [sp.venue, sp.city].filter(Boolean).join(', ');
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={st.top}>
         <Img uri={sp.image} style={st.img} icon="pricetag" color={C.coral} label={sp.businessName} contain />
         <Text style={st.biz}>{sp.businessName}</Text>

@@ -54,7 +54,7 @@ export default function BusinessScreen() {
           ),
         }}
       />
-      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 40 }}>
         <View style={[st.hero, { backgroundColor: cs.color }]}>
           <Img uri={b.image} style={st.logo} icon={cs.icon} color={cs.color} label={b.name} contain />
         </View>
