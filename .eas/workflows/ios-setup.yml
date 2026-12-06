@@ -23,7 +23,7 @@ jobs:
           which script || (sudo apt-get update -qq && sudo apt-get install -y -qq bsdutils)
           export EAS_BUILD_NO_EXPO_GO_WARNING=true
           ( for i in $(seq 1 60); do sleep 4; printf '\r'; done ) | \
-            timeout 600 script -qfec "npx --yes eas-cli@latest build --platform ios --profile production --no-wait" /dev/null
+            timeout 600 env -u CI -u EAS_BUILD -u CONTINUOUS_INTEGRATION TERM=xterm script -qfec "npx --yes eas-cli@latest build --platform ios --profile production --no-wait" /dev/null
           code=$?
           echo "eas exited with $code"
           exit $code
