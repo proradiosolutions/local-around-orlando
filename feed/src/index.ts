@@ -200,7 +200,9 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/v1/health') {
       const s = await readSnapshot(env);
-      return json(s ? { ok: true, generatedAt: s.generatedAt, businesses: s.businesses.length, events: s.events.length, specials: s.specials.length } : { ok: false });
+      const last = await env.LAO.get('lastRun');
+      const lastRun = last ? JSON.parse(last) : null;
+      return json(s ? { ok: true, generatedAt: s.generatedAt, businesses: s.businesses.length, events: s.events.length, specials: s.specials.length, lastScheduledRun: lastRun } : { ok: false, lastScheduledRun: lastRun });
     }
 
     if (req.method === 'POST' && url.pathname === '/v1/push/register') {
@@ -221,7 +223,9 @@ export default {
       if (!isAdmin(req, env)) return json({ error: 'unauthorized' }, 401);
       if (req.method === 'POST' && url.pathname === '/v1/admin/refresh') {
         try {
-          return json({ ok: true, ...(await refresh(env, { notify: false })) });
+          const r = await refresh(env, { notify: false });
+          await env.LAO.put('lastRun', JSON.stringify({ at: new Date().toISOString(), ok: true, via: 'admin' }));
+          return json({ ok: true, ...r });
         } catch (e) {
           return json({ ok: false, error: String(e) }, 500);
         }
@@ -243,6 +247,13 @@ export default {
       ctx.waitUntil(notifyWeekend(env));
       return;
     }
-    ctx.waitUntil(refresh(env, { notify: true }).catch((e) => console.error('refresh failed', e)));
+    ctx.waitUntil(
+      refresh(env, { notify: true })
+        .then(() => env.LAO.put('lastRun', JSON.stringify({ at: new Date().toISOString(), ok: true })))
+        .catch((e) => {
+          console.error('refresh failed', e);
+          return env.LAO.put('lastRun', JSON.stringify({ at: new Date().toISOString(), ok: false, error: String(e).slice(0, 300) }));
+        })
+    );
   },
 };
