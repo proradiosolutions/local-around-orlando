@@ -6,7 +6,7 @@ import { C } from '../../src/theme';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const tab = (icon: IconName, iconOn: IconName) => ({
-  tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => <Ionicons name={focused ? iconOn : icon} size={24} color={color} />,
+  tabBarIcon: ({ color, focused }: { color: unknown; focused: boolean }) => <Ionicons name={focused ? iconOn : icon} size={24} color={String(color)} />,
 });
 
 export default function TabsLayout() {

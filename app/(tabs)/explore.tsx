@@ -16,7 +16,7 @@ export default function Explore() {
   const { prefs, update } = usePrefs();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string>(params.category ?? 'all');
-  const input = useRef<TextInput>(null);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
     if (params.category) setCat(params.category);
