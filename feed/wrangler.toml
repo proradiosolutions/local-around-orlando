@@ -1,5 +1,7 @@
 name = "lao-feed"
 main = "src/index.ts"
+account_id = "a64c4247807e856f6fc6ca2d12e0fb82"
+workers_dev = true
 compatibility_date = "2026-11-01"
 
 # Public, non-secret settings

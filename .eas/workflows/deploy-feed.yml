@@ -35,6 +35,17 @@ jobs:
         working_directory: ./feed
         run: |
           set -e
+          ACC=a64c4247807e856f6fc6ca2d12e0fb82
+          API=https://api.cloudflare.com/client/v4/accounts/$ACC/workers/subdomain
+          SUB=$(curl -sS "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result?.subdomain||'')}catch{console.log('')}})")
+          if [ -z "$SUB" ]; then
+            for name in localaroundorlando lao-orlando localaroundorlando-app; do
+              echo "Registering workers.dev subdomain: $name"
+              if curl -sS -X PUT "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" | grep -q '"success":true'; then SUB=$name; break; fi
+            done
+            sleep 10
+          fi
+          echo "workers.dev subdomain: ${SUB:-none}"
           npx wrangler deploy 2>&1 | tee /tmp/deploy.log
           printf '%s' "$BD_API_KEY" | npx wrangler secret put BD_API_KEY
           ADMIN="${ADMIN_TOKEN:-$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
