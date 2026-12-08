@@ -207,7 +207,8 @@ export default {
       const specials = snap.specials.map((s) => {
         const b = biz.get(s.businessId);
         return { id: s.id, title: s.title, businessName: s.businessName, city: s.city, image: s.image, expires: s.expires,
-          category: b ? cats.get(b.categoryId) ?? '' : '', webUrl: s.webUrl, businessUrl: b?.webUrl ?? '' };
+          category: b ? cats.get(b.categoryId) ?? '' : '', webUrl: s.webUrl, businessUrl: b?.webUrl ?? '',
+          description: s.description, location: s.location, venue: s.venue, starts: s.starts, published: s.published };
       });
       return json({ generatedAt: snap.generatedAt, specials }, 200, { 'Cache-Control': 'public, max-age=300' });
     }
