@@ -8,9 +8,10 @@ export const EAS_PROJECT_ID = extra.eas?.projectId || (Constants as unknown as {
 
 export const LINKS = {
   join: SITE + '/join',
-  submit: SITE + '/about/contact',
+  submit: SITE + '/submit-event',
   about: SITE + '/about',
   contact: SITE + '/about/contact',
   privacy: SITE + '/about/privacy',
-  postSpecial: SITE + '/join',
+  postSpecial: SITE + '/submit-event?type=special',
+  newsletter: SITE + '/newsletter',
 };

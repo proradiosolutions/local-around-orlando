@@ -82,6 +82,7 @@ export default function More() {
 
       <Text style={st.h}>Local Around Orlando</Text>
       <View style={st.card}>
+        <Row icon="mail" label="Get Local Around Orlando Weekly" onPress={() => web(LINKS.newsletter)} />
         <Row icon="information-circle" label="About us" onPress={() => web(LINKS.about)} />
         <Row icon="mail" label="Contact us" onPress={() => web(LINKS.contact)} />
         <Row icon="shield-checkmark" label="Privacy policy" onPress={() => web(LINKS.privacy)} />
